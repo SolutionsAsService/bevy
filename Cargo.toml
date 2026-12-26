@@ -5,12 +5,13 @@ edition = "2024"
 rust-version = "1.97.1"
 
 [workspace]
-members = [".", "crates/engine", "crates/planet", "crates/spawn", "crates/world"]
+members = [".", "crates/engine", "crates/pad", "crates/planet", "crates/spawn", "crates/world"]
 exclude = ["wasm-viewer"]
 resolver = "3"
 
 [dependencies]
 jayzee-engine = { path = "crates/engine" }
+pad-kit = { path = "crates/pad" }
 jayzee-world = { path = "crates/world" }
 libm = "0.2"
 bevy = { version = "0.20", default-features = false, features = ["multi_threaded", "bevy_log", "bevy_state", "bevy_asset", "bevy_audio", "vorbis", "bevy_render", "bevy_core_pipeline", "bevy_pbr", "bevy_ui", "bevy_ui_render", "bevy_window", "bevy_winit", "bevy_gizmos_render", "tonemapping_luts", "zstd_rust", "x11", "png", "jpeg", "std", "async_executor", "bevy_gltf", "bevy_world_serialization", "reflect_auto_register", "ktx2", "default_font"] }

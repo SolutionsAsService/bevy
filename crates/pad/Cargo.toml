@@ -1,0 +1,15 @@
+[package]
+name = "pad-kit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "MIT"
+description = "Controller support for Bevy games: stick curve, button table by context, menu focus and prompt names"
+publish = false
+
+[features]
+# the real device backend; a game turns it on, the tests do without it
+gilrs = ["bevy/bevy_gilrs"]
+
+[dependencies]
+bevy = { version = "0.20", default-features = false, features = ["std", "async_executor", "gamepad", "keyboard", "mouse", "bevy_ui"] }
