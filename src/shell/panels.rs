@@ -352,6 +352,11 @@ impl PanelState {
         self.focus.is_some()
     }
 
+    /// A window is up over the match.
+    pub fn any_open(&self) -> bool {
+        !self.open.is_empty()
+    }
+
     pub fn field(&mut self, focus: TextFocus) -> &mut String {
         match focus {
             TextFocus::Chat(_) => &mut self.draft,
@@ -2068,7 +2073,7 @@ mod tests {
     use crate::games::moba::post_view::Line;
     use crate::shell::match_view::{LatestHud, SeenUnits};
     use crate::shell::seam::{AbilityHud, EngineHandle};
-    use crate::shell::ui_test::{drawn_rect, settle, ui_app, StillEngine};
+    use crate::shell::ui_test::{drawn_rect, settle, ui_app, ui_app_with, StillEngine};
     use bevy::ecs::system::RunSystemOnce;
     use bevy::ecs::world::CommandQueue;
 
@@ -2219,7 +2224,9 @@ mod tests {
     }
 
     fn page_of(state: AppState, panels: PanelState, hud: HudView, notices: Notices) -> App {
-        let mut app = ui_app();
+        let mut app = ui_app_with(|app| {
+            app.add_plugins(pad_kit::PadPlugin);
+        });
         app.insert_resource(panels)
             .insert_resource(State::new(state))
             .insert_resource(LocalSeat(0))
@@ -2260,6 +2267,24 @@ mod tests {
                 assert!(mounts.0.contains_key(&PanelId::Shown) && mounts.0.contains_key(&PanelId::Scoreboard), "a closed result gives the other windows back");
             }
         }
+    }
+
+    #[test]
+    fn a_pad_can_press_a_button_of_the_result_screen() {
+        use pad_kit::{testing, PadFocus, PadMenu};
+        let mut app = ended_match(Pack::Moba, TABS[0].0);
+        app.add_systems(Update, crate::shell::pad_view::mark_focusable);
+        let pad = testing::connect(&mut app);
+        app.world_mut().resource_mut::<PadMenu>().open = true;
+        testing::tap(&mut app, pad, bevy::input::gamepad::GamepadButton::DPadRight);
+        let first = app.world().resource::<PadFocus>().current.expect("a button has the focus");
+        testing::tap(&mut app, pad, bevy::input::gamepad::GamepadButton::DPadRight);
+        let next = app.world().resource::<PadFocus>().current.expect("a button has the focus");
+        assert_ne!(first, next);
+        testing::press(&mut app, pad, bevy::input::gamepad::GamepadButton::South);
+        app.update();
+        assert!(app.world().get::<Click>(next).is_some());
+        assert_eq!(app.world().get::<Interaction>(next), Some(&Interaction::Pressed));
     }
 
     fn parts<'a>(mounted: &'a Mounted, wanted: &dyn Fn(&UiAct) -> bool) -> Vec<&'a Mounted> {

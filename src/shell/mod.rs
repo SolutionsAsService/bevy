@@ -16,6 +16,7 @@ pub mod opening;
 #[cfg(test)]
 mod pack_tests;
 pub mod pace;
+pub mod pad_view;
 pub mod panels;
 pub mod pick3d;
 pub mod ping_wheel;

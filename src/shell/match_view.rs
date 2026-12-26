@@ -157,7 +157,7 @@ impl Plugin for MatchViewPlugin {
             .init_resource::<Controls>()
             .init_resource::<ScenePick>()
             .init_resource::<SceneCamera>()
-            .add_plugins(super::fx_view::FxViewPlugin)
+            .add_plugins((super::fx_view::FxViewPlugin, super::pad_view::PadViewPlugin))
             .configure_sets(Update, (ShellSet::Watch, ShellSet::Input, ShellSet::Apply, ShellSet::Draw).chain())
             .init_resource::<super::ground::GroundPlan>()
             .add_systems(Startup, (super::ground::load_textures, super::ground::plan_early))
@@ -165,7 +165,7 @@ impl Plugin for MatchViewPlugin {
             .add_systems(Update, (super::ground::work_on_ground, super::ground::show_board.run_if(resource_exists::<super::ground::TerrainImage>)).chain())
             .add_systems(OnEnter(AppState::Over), end_input)
             .add_systems(Update, (sync_local_seat, place_board, watch_engine).chain().in_set(ShellSet::Watch).run_if(playing))
-            .add_systems(Update, (mouse_input, keyboard_input, step_controls).chain().in_set(ShellSet::Input).run_if(in_state(AppState::Match)))
+            .add_systems(Update, (mouse_input, keyboard_input, super::pad_view::pad_orders, step_controls).chain().in_set(ShellSet::Input).run_if(in_state(AppState::Match)))
             .add_systems(Update, (apply_intents, advance_routes, zoom_on_command, check_outcome.run_if(in_state(AppState::Match))).chain().in_set(ShellSet::Apply).run_if(playing))
             .add_systems(Update, (draw_board, draw_view_frame, draw_units, draw_drag, refresh_selection_text).chain().in_set(ShellSet::Draw).run_if(playing));
     }

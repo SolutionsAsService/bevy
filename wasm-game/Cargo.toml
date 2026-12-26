@@ -20,6 +20,7 @@ gltf = { version = "=1.4.1", default-features = false, features = ["utils"] }
 bevy_jayzee = { package = "bevy-jayzee", path = "..", default-features = false }
 jayzee-engine = { path = "../crates/engine" }
 jayzee-world = { path = "../crates/world" }
+pad-kit = { path = "../crates/pad", features = ["gilrs"] }
 jayzee-planet = { path = "../crates/planet", optional = true }
 wgpu = { version = "=30.0.2", default-features = false, optional = true }
 
